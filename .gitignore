@@ -1,0 +1,13 @@
+# Yerel yapılandırma ve gizli dosyalar
+yonlendirici.json
+.env
+.env.*
+!.env.example
+
+# Loglar ve geçici dosyalar
+logs/
+*.jsonl
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

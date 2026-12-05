@@ -1,0 +1,66 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "yerel-yonlendirici": {
+      "name": "Ücretsiz Yönlendirici (Yerel)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:43100/v1",
+        "apiKey": "yerel-sabit-anahtar"
+      },
+      "models": {
+        "lead": {
+          "modelID": "lead",
+          "name": "Lead (Yedeklemeli Zincir)",
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "isci-kod": {
+          "modelID": "isci-kod",
+          "name": "İşçi Kod (Yedeklemeli Zincir)",
+          "limit": {
+            "context": 256000,
+            "output": 16384
+          },
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "isci-hizli": {
+          "modelID": "isci-hizli",
+          "name": "İşçi Hızlı (Yedeklemeli Zincir)",
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        }
+      }
+    }
+  }
+}

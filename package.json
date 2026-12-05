@@ -1,0 +1,27 @@
+{
+  "name": "ucretsiz-yonlendirici",
+  "version": "0.1.0",
+  "description": "OpenCode ve OpenChamber için ücretsiz modellerle çalışan, sıfır bağımlılıklı yerel OpenAI-uyumlu yedekleme yönlendiricisi (failover router).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "ucretsiz-yonlendirici": "./src/sunucu.mjs"
+  },
+  "scripts": {
+    "start": "node src/sunucu.mjs --config yonlendirici.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "opencode",
+    "openchamber",
+    "openai",
+    "failover",
+    "router",
+    "proxy",
+    "free-models",
+    "llm"
+  ]
+}

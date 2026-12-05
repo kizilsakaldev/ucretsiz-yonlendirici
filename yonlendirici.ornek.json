@@ -1,0 +1,108 @@
+{
+  "sunucu": {
+    "host": "127.0.0.1",
+    "port": 43100
+  },
+  "zamanAsimi": {
+    "ttftMs": 45000,
+    "akisBostaMs": 90000,
+    "toplamIstekMs": 180000
+  },
+  "soguma": {
+    "baslangicMs": 15000,
+    "maksimumMs": 300000,
+    "yapilandirmaHatasiMs": 600000
+  },
+  "tukenmeRetryAfterSn": 120,
+  "logDosyasi": "./logs/istekler.jsonl",
+  "konsolLog": true,
+  "modeller": {
+    "lead": {
+      "aciklama": "Büyük bağlamlı orkestratör zinciri (yer tutucu ücretsiz modeller)",
+      "hedefler": [
+        {
+          "saglayici": "nvidia",
+          "baseURL": "https://integrate.api.nvidia.com/v1",
+          "apiKeyEnv": "NVIDIA_API_KEY",
+          "model": "kimi-k3.1-pro",
+          "maxBaglam": 1000000
+        },
+        {
+          "saglayici": "unorouter",
+          "baseURL": "https://api.unorouter.example/v1",
+          "apiKeyEnv": "UNOROUTER_API_KEY",
+          "model": "kimi-k3:free",
+          "maxBaglam": 1000000
+        },
+        {
+          "saglayici": "openrouter",
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyEnv": "OPENROUTER_API_KEY",
+          "model": "nemotron-3-ultra:free",
+          "ekstraBasliklar": {
+            "X-Title": "ucretsiz-yonlendirici"
+          },
+          "maxBaglam": 1000000
+        }
+      ]
+    },
+    "isci-kod": {
+      "aciklama": "Kodlama ve hata ayıklama işçi zinciri (yer tutucu ücretsiz modeller)",
+      "hedefler": [
+        {
+          "saglayici": "nvidia",
+          "baseURL": "https://integrate.api.nvidia.com/v1",
+          "apiKeyEnv": "NVIDIA_API_KEY",
+          "model": "ornek-kod-modeli-1",
+          "maxBaglam": 256000
+        },
+        {
+          "saglayici": "unorouter",
+          "baseURL": "https://api.unorouter.example/v1",
+          "apiKeyEnv": "UNOROUTER_API_KEY",
+          "model": "ornek-kod-modeli-2:free",
+          "maxBaglam": 256000
+        },
+        {
+          "saglayici": "openrouter",
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyEnv": "OPENROUTER_API_KEY",
+          "model": "nemotron-3-ultra:free",
+          "ekstraBasliklar": {
+            "X-Title": "ucretsiz-yonlendirici"
+          },
+          "maxBaglam": 1000000
+        }
+      ]
+    },
+    "isci-hizli": {
+      "aciklama": "Düşük gecikmeli hızlı yardımcı zinciri (yer tutucu ücretsiz modeller)",
+      "hedefler": [
+        {
+          "saglayici": "unorouter",
+          "baseURL": "https://api.unorouter.example/v1",
+          "apiKeyEnv": "UNOROUTER_API_KEY",
+          "model": "ornek-hizli-model:free",
+          "maxBaglam": 128000
+        },
+        {
+          "saglayici": "nvidia",
+          "baseURL": "https://integrate.api.nvidia.com/v1",
+          "apiKeyEnv": "NVIDIA_API_KEY",
+          "model": "ornek-hizli-yedek",
+          "maxBaglam": 200000
+        },
+        {
+          "saglayici": "openrouter",
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyEnv": "OPENROUTER_API_KEY",
+          "model": "ornek-hizli-acil:free",
+          "ekstraBasliklar": {
+            "X-Title": "ucretsiz-yonlendirici"
+          },
+          "maxBaglam": 200000
+        }
+      ]
+    }
+  }
+}
