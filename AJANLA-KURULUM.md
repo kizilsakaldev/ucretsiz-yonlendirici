@@ -14,5 +14,5 @@ Bu dosya, kurulumu bir kodlama ajanına yaptırmak isteyenler içindir. Ajan bu 
 ## Ajana yazılacak tek mesaj
 
 ```text
-https://github.com/hamza0zcan/ucretsiz-yonlendirici deposundaki AJANLA-KURULUM.md dosyasını oku ve oradaki adımlarla Ücretsiz Yönlendirici'yi bilgisayarıma kur. API anahtarlarımı isteme, onları OpenChamber'a ben gireceğim.
+https://github.com/kizilsakaldev/ucretsiz-yonlendirici deposundaki AJANLA-KURULUM.md dosyasını oku ve oradaki adımlarla Ücretsiz Yönlendirici'yi bilgisayarıma kur. API anahtarlarımı isteme, onları OpenChamber'a ben gireceğim.
 ```

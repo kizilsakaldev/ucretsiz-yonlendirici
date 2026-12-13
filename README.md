@@ -42,7 +42,7 @@ Tüm zincir tükendiğinde yönlendirici istemciye bilinçli olarak **`HTTP 429`
 Adımlarla tek tek uğraşmak istemiyorsan Claude Code, Codex ya da OpenCode gibi bir kodlama ajanına şunu yaz:
 
 ```text
-https://github.com/hamza0zcan/ucretsiz-yonlendirici deposundaki AJANLA-KURULUM.md dosyasını oku ve oradaki adımlarla Ücretsiz Yönlendirici'yi bilgisayarıma kur. API anahtarlarımı isteme, onları OpenChamber'a ben gireceğim.
+https://github.com/kizilsakaldev/ucretsiz-yonlendirici deposundaki AJANLA-KURULUM.md dosyasını oku ve oradaki adımlarla Ücretsiz Yönlendirici'yi bilgisayarıma kur. API anahtarlarımı isteme, onları OpenChamber'a ben gireceğim.
 ```
 
 Ajan Node sürümünü kontrol eder, depoyu alır, testleri çalıştırır, kısayolu oluşturup yönlendiriciyi başlatır. Anahtarları ve zincir seçimini sen yaparsın. Adımlar: [AJANLA-KURULUM.md](AJANLA-KURULUM.md)
