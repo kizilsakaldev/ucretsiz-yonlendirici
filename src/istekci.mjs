@@ -10,6 +10,29 @@ import {
 } from './akistan.mjs';
 import { retryAfterAyristir } from './soguma.mjs';
 
+/**
+ * İstemcinin (OpenCode/OpenChamber) kendi gönderdiği kimlik başlıkları. OpenCode bunları doğrudan
+ * çağırdığı her sağlayıcıya ekler; yönlendirici araya girince kayboluyorlardı. Örneğin OpenCode Zen'in
+ * ücretsiz modelleri bunlar olmadan "Free models work in OpenCode" diye 429 döndürüyordu (7–8 Ara 2026).
+ * Yalnız bu liste iletilir: Authorization, Cookie, Host vb. asla iletilmez, değerler uydurulmaz.
+ */
+const ILETILEN_BASLIK = /^(user-agent|x-opencode-[a-z0-9-]+|x-session-affinity|x-session-id|x-parent-session-id)$/i;
+
+/**
+ * Gelen istek başlıklarından iletilecek istemci kimlik başlıklarını süzer.
+ * @param {Record<string, string | string[] | undefined>} [gelen]
+ * @returns {Record<string, string>}
+ */
+export function istemciBasliklariniSuz(gelen = {}) {
+  const sonuc = {};
+  for (const [ad, deger] of Object.entries(gelen || {})) {
+    if (!ILETILEN_BASLIK.test(ad) || deger == null) continue;
+    const metin = Array.isArray(deger) ? deger.join(', ') : String(deger);
+    if (metin && !/[\r\n]/.test(metin)) sonuc[ad.toLowerCase()] = metin;
+  }
+  return sonuc;
+}
+
 const TLS_HATA_KODLARI = new Set([
   'DEPTH_ZERO_SELF_SIGNED_CERT',
   'SELF_SIGNED_CERT_IN_CHAIN',
@@ -163,6 +186,7 @@ export function hedefeIstekGonder(secenekler) {
   });
 
   const basliklar = {
+    ...istemciBasliklariniSuz(secenekler.istemciBasliklari),
     ...hedef.ekstraBasliklar,
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(gidenGovde),

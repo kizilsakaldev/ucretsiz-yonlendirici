@@ -3,7 +3,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { yapilandirmaDogrula, yapilandirmaYukle } from './yapilandirma.mjs';
+import fs from 'node:fs';
 import { Yonlendirici, jsonHataGonder } from './yonlendirici.mjs';
+import { kontrolIsle, varsayilanYapilandirma } from './kontrol.mjs';
 
 /**
  * İstek gövdesini boyut sınırı ile okur.
@@ -60,7 +62,9 @@ function jsonYanitGonder(res, durum, veri) {
  *   saat?: () => number,
  *   konsolYazici?: (satir: string) => void,
  *   uyariYazici?: (satir: string) => void,
- *   onDogrulanmis?: boolean
+ *   onDogrulanmis?: boolean,
+ *   yapilandirmaDosyasi?: string | null,
+ *   anahtarOkuyucu?: (id: string) => string | null
  * }} [secenekler]
  */
 export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
@@ -69,6 +73,17 @@ export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
     : yapilandirmaDogrula(hamYapilandirma);
 
   const yonlendirici = new Yonlendirici(yapilandirma, secenekler);
+  let ornek;
+  const kontrolBaglami = {
+    yonlendirici,
+    yapilandirmaDosyasi: secenekler.yapilandirmaDosyasi || null,
+    env: secenekler.env,
+    port: () => {
+      const adres = server.address();
+      return typeof adres === 'object' && adres ? adres.port : yapilandirma.sunucu.port;
+    },
+    kapat: () => ornek.kapat(),
+  };
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${yapilandirma.sunucu.host}:${yapilandirma.sunucu.port || 80}`);
@@ -159,7 +174,7 @@ export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
       res.on('close', kapatmaDinleyici);
 
       try {
-        await yonlendirici.sohbetTamamlamaIsle(govde, res, iptalKontrolcusu.signal);
+        await yonlendirici.sohbetTamamlamaIsle(govde, res, iptalKontrolcusu.signal, req.headers);
       } catch (err) {
         yonlendirici.gozlem.uyariYaz(`Beklenmeyen sunucu hatası: ${err.message}`);
         jsonHataGonder(res, 500, {
@@ -173,6 +188,8 @@ export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
       return;
     }
 
+    if (await kontrolIsle(req, res, url, kontrolBaglami)) return;
+
     jsonHataGonder(res, 404, {
       message: `Bilinmeyen uç nokta: ${metod} ${yol}`,
       type: 'invalid_request_error',
@@ -180,7 +197,7 @@ export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
     });
   });
 
-  return {
+  ornek = {
     server,
     yonlendirici,
     yapilandirma,
@@ -212,6 +229,7 @@ export function sunucuOlustur(hamYapilandirma, secenekler = {}) {
       });
     },
   };
+  return ornek;
 }
 
 /**
@@ -225,6 +243,7 @@ export function cliArgumanlariAyristir(argv) {
     port: null,
     logDosyasi: null,
     yardim: false,
+    olustur: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -242,6 +261,8 @@ export function cliArgumanlariAyristir(argv) {
     } else if (arg === '--port' || arg === '-p') {
       sonuc.port = Number(argv[i + 1]);
       i += 1;
+    } else if (arg === '--olustur') {
+      sonuc.olustur = true;
     } else if (arg === '--log-file') {
       sonuc.logDosyasi = argv[i + 1];
       i += 1;
@@ -264,13 +285,15 @@ Seçenekler:
       --host <adres>     Dinleme adresi (varsayılan: 127.0.0.1)
   -p, --port <port>      Dinleme portu (varsayılan: 43100)
       --log-file <dosya> JSONL log dosyası yolunu geçersiz kılar
+      --olustur          Yapılandırma dosyası yoksa boş zincirlerle oluşturur
   -h, --help             Bu yardım metnini gösterir
 
 Uç noktalar:
   POST /v1/chat/completions   Sohbet tamamlama (stream ve stream olmayan)
   GET  /v1/models             Sanal modeller listesi
   GET  /saglik                Hedef sağlık ve soğuma durumu
-  GET  /istatistik            İstek ve geçiş istatistikleri`);
+  GET  /istatistik            İstek ve geçiş istatistikleri
+  GET  /                      Kontrol arayüzü (zincirler, ücretsiz modeller, bağlama)`);
 }
 
 async function cliCalistir() {
@@ -292,6 +315,13 @@ async function cliCalistir() {
     process.exit(1);
   }
 
+  if (arglar.olustur && !fs.existsSync(arglar.config)) {
+    fs.mkdirSync(path.dirname(path.resolve(arglar.config)), { recursive: true });
+    fs.writeFileSync(arglar.config, `${JSON.stringify(varsayilanYapilandirma(), null, 2)}
+`);
+    console.log(`Yeni yapılandırma oluşturuldu: ${path.resolve(arglar.config)}`);
+  }
+
   let yapilandirma;
   try {
     yapilandirma = yapilandirmaYukle(arglar.config);
@@ -304,11 +334,12 @@ async function cliCalistir() {
   if (arglar.port !== null && !Number.isNaN(arglar.port)) yapilandirma.sunucu.port = arglar.port;
   if (arglar.logDosyasi) yapilandirma.logDosyasi = path.resolve(arglar.logDosyasi);
 
-  const ornek = sunucuOlustur(yapilandirma, { onDogrulanmis: true });
+  const ornek = sunucuOlustur(yapilandirma, { onDogrulanmis: true, yapilandirmaDosyasi: path.resolve(arglar.config) });
   const bilgi = await ornek.baslat();
 
   const modelAdlari = Object.keys(yapilandirma.modeller).join(', ');
   console.log(`Ücretsiz Yönlendirici hazır → ${bilgi.url}`);
+  console.log(`Kontrol arayüzü: ${bilgi.url}/`);
   console.log(`Sanal modeller: ${modelAdlari}`);
   if (yapilandirma.logDosyasi) {
     console.log(`JSONL log: ${yapilandirma.logDosyasi}`);

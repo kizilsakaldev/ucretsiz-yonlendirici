@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { opencodeAnahtarOku, saglayiciAdresi } from './opencode.mjs';
 
 export const VARSAYILAN_AYARLAR = {
   sunucu: {
@@ -76,7 +77,8 @@ function pozitifSayi(deger, varsayilan, alanAdi) {
  * @param {string} [tabanDizin]
  * @returns {Record<string, any>}
  */
-export function yapilandirmaDogrula(ham, tabanDizin = process.cwd()) {
+export function yapilandirmaDogrula(ham, tabanDizin = process.cwd(), ekler = {}) {
+  const adresBul = ekler.saglayiciAdresi || ((id) => saglayiciAdresi(id));
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) {
     throw new Error('Yapılandırma geçerli bir JSON nesnesi olmalıdır.');
   }
@@ -113,8 +115,8 @@ export function yapilandirmaDogrula(ham, tabanDizin = process.cwd()) {
     const tanim = sanalModellerHam[sanalAd];
     const hedefListesi = Array.isArray(tanim) ? tanim : tanim?.hedefler;
 
-    if (!Array.isArray(hedefListesi) || hedefListesi.length === 0) {
-      throw new Error(`Sanal model "${sanalAd}" için en az bir hedef tanımlanmalıdır.`);
+    if (!Array.isArray(hedefListesi)) {
+      throw new Error(`Sanal model "${sanalAd}" için "hedefler" bir dizi olmalıdır.`);
     }
 
     const hedefler = hedefListesi.map((h, indeks) => {
@@ -122,11 +124,25 @@ export function yapilandirmaDogrula(ham, tabanDizin = process.cwd()) {
       if (!h || typeof h !== 'object') {
         throw new Error(`${konum} bir nesne olmalıdır.`);
       }
-      if (!h.saglayici || typeof h.saglayici !== 'string' || !h.saglayici.trim()) {
+      const opencodeSaglayici = typeof h.opencodeSaglayici === 'string' && h.opencodeSaglayici.trim()
+        ? h.opencodeSaglayici.trim()
+        : null;
+      if (h.opencodeSaglayici !== undefined && h.opencodeSaglayici !== null && !opencodeSaglayici) {
+        throw new Error(`${konum}.opencodeSaglayici boş olmayan bir metin olmalıdır.`);
+      }
+      if ((!h.saglayici || typeof h.saglayici !== 'string' || !h.saglayici.trim()) && !opencodeSaglayici) {
         throw new Error(`${konum}.saglayici boş olamaz.`);
       }
+      if ((!h.baseURL || typeof h.baseURL !== 'string' || !h.baseURL.trim()) && opencodeSaglayici) {
+        const bulunan = adresBul(opencodeSaglayici);
+        if (bulunan) h = { ...h, baseURL: bulunan };
+      }
       if (!h.baseURL || typeof h.baseURL !== 'string' || !h.baseURL.trim()) {
-        throw new Error(`${konum}.baseURL boş olamaz.`);
+        throw new Error(
+          opencodeSaglayici
+            ? `${konum}: OpenCode sağlayıcısı "${opencodeSaglayici}" için adres bulunamadı; "baseURL" yazın.`
+            : `${konum}.baseURL boş olamaz.`
+        );
       }
       let parsedUrl;
       try {
@@ -171,14 +187,17 @@ export function yapilandirmaDogrula(ham, tabanDizin = process.cwd()) {
 
       const temizBaseUrl = baseUrlTemizle(h.baseURL);
       const hedef = {
-        saglayici: h.saglayici.trim(),
+        saglayici: (typeof h.saglayici === 'string' && h.saglayici.trim()) || opencodeSaglayici,
         baseURL: temizBaseUrl,
         apiKeyEnv: h.apiKeyEnv ? h.apiKeyEnv.trim() : null,
+        opencodeSaglayici,
         model: h.model.trim(),
         ekstraBasliklar,
         maxBaglam,
         ttftMs,
         etiket: typeof h.etiket === 'string' && h.etiket.trim() ? h.etiket.trim() : null,
+        // true: bu hedefi yönlendirici değil OpenCode'un kendisi çalıştırır (devir eklentisi ile).
+        dogrudan: h.dogrudan === true,
       };
       hedef.anahtar = hedefAnahtari(hedef);
       return hedef;
@@ -285,7 +304,12 @@ export function yapilandirmaYukle(dosyaYolu) {
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {{ gerekli: boolean, mevcut: boolean, anahtar: string | null }}
  */
-export function apiAnahtariCoz(hedef, env = process.env) {
+export function apiAnahtariCoz(hedef, env = process.env, anahtarOkuyucu = opencodeAnahtarOku) {
+  if (hedef.opencodeSaglayici && !hedef.apiKeyEnv) {
+    const deger = anahtarOkuyucu(hedef.opencodeSaglayici, env);
+    // Anahtarsız çalışan sağlayıcılar (ör. Kilo) için anahtar zorunlu değildir.
+    return { gerekli: false, mevcut: true, anahtar: deger || null };
+  }
   if (!hedef.apiKeyEnv) {
     return { gerekli: false, mevcut: true, anahtar: null };
   }

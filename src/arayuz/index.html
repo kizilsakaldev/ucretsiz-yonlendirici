@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ücretsiz Yönlendirici</title>
+<style>
+  :root {
+    --zemin: #141110; --kart: #1d1918; --kart2: #241f1d; --cizgi: #332b28; --yazi: #ece6e1; --soluk: #9c918a;
+    --vurgu: #e0795a; --vurgu2: #f0a584; --iyi: #5fbf7f; --uyari: #e0b14f; --kotu: #e0605a;
+    --yaricap: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--cizgi); position: sticky; top: 0; background: var(--zemin); z-index: 2; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  .alt { color: var(--soluk); font-size: 12.5px; }
+  .bosluk { flex: 1; }
+  .rozet { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--kart2); border: 1px solid var(--cizgi); font-size: 12.5px; white-space: nowrap; }
+  .nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--soluk); }
+  .nokta.iyi { background: var(--iyi); } .nokta.uyari { background: var(--uyari); } .nokta.kotu { background: var(--kotu); }
+  button { font: inherit; color: var(--yazi); background: var(--kart2); border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--vurgu); }
+  button.ana { background: var(--vurgu); border-color: var(--vurgu); color: #1a1210; font-weight: 600; }
+  button.ana:disabled { opacity: .45; cursor: default; }
+  button.kucuk { padding: 2px 8px; font-size: 12.5px; }
+  button.tehlike:hover { border-color: var(--kotu); color: var(--kotu); }
+  main { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(420px, 1.15fr); gap: 20px; padding: 20px 24px 8px; }
+  section.kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: var(--yaricap); padding: 16px; min-width: 0; }
+  h2 { font-size: 15px; margin: 0 0 4px; }
+  .sekmeler { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .sekme { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--cizgi); background: transparent; }
+  .sekme.secili { background: var(--kart2); border-color: var(--vurgu); }
+  .sekme .say { color: var(--soluk); margin-left: 4px; }
+  input[type=text], select { font: inherit; color: var(--yazi); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 8px; padding: 7px 10px; }
+  input[type=text]:focus, select:focus { outline: none; border-color: var(--vurgu); }
+  .aciklama { width: 100%; margin-bottom: 10px; }
+  ol.zincir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  ol.zincir li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--kart2); border: 1px solid var(--cizgi); border-radius: 8px; }
+  .sira { color: var(--soluk); font-variant-numeric: tabular-nums; text-align: center; }
+  .model { font-weight: 600; word-break: break-all; }
+  .saglayici { color: var(--soluk); font-size: 12.5px; }
+  .durum { font-size: 12px; color: var(--soluk); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .islem { display: flex; gap: 4px; }
+  .bos { color: var(--soluk); padding: 18px; text-align: center; border: 1px dashed var(--cizgi); border-radius: 8px; }
+  .satir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .arac-cubugu { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0 10px; }
+  .arac-cubugu input[type=text] { flex: 1; min-width: 160px; }
+  label.secim { display: inline-flex; gap: 6px; align-items: center; color: var(--soluk); font-size: 13px; cursor: pointer; }
+  .liste { max-height: 520px; overflow: auto; border: 1px solid var(--cizgi); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--cizgi); vertical-align: middle; }
+  th { position: sticky; top: 0; background: var(--kart2); font-weight: 600; font-size: 12.5px; color: var(--soluk); z-index: 1; }
+  td.sayi { font-variant-numeric: tabular-nums; color: var(--soluk); white-space: nowrap; }
+  .etiket { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--cizgi); color: var(--soluk); white-space: nowrap; }
+  .etiket.iyi { color: var(--iyi); border-color: #2f5a3d; } .etiket.kotu { color: var(--kotu); border-color: #6a2f2c; }
+  .alt-bolum { padding: 0 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .adimlar { margin: 8px 0 12px; padding-left: 18px; color: var(--soluk); }
+  .adimlar b { color: var(--yazi); font-weight: 600; }
+  .mesaj { margin-top: 10px; font-size: 13px; min-height: 18px; }
+  .mesaj.iyi { color: var(--iyi); } .mesaj.kotu { color: var(--kotu); }
+  code { background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 6px; padding: 1px 6px; font-size: 12.5px; }
+  .kaydir-yok { white-space: nowrap; }
+  .canli { margin: 16px 24px 0; display: grid; grid-template-columns: minmax(280px, .8fr) 1.2fr; gap: 20px; }
+  .aktif-satir { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--kart2); border: 1px solid var(--cizgi); border-radius: 8px; margin-top: 6px; }
+  .aktif-satir .model { flex: 1; }
+  .nabiz { width: 9px; height: 9px; border-radius: 50%; background: var(--vurgu); animation: nabiz 1.2s infinite; }
+  @keyframes nabiz { 50% { opacity: .25; } }
+  ul.akis { list-style: none; margin: 8px 0 0; padding: 0; max-height: 170px; overflow: auto; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+  ul.akis li { padding: 4px 2px; border-bottom: 1px solid var(--cizgi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ul.akis li .z { color: var(--soluk); margin-right: 8px; }
+  ul.akis li.kurtarildi { color: var(--vurgu2); } ul.akis li.basarisiz { color: var(--kotu); }
+  @media (max-width: 980px) { .canli { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) { main, .alt-bolum { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ücretsiz Yönlendirici</h1>
+    <div class="alt">Ücretsiz modelleri sıraya diz; biri limite takılınca istek sıradakine geçsin.</div>
+  </div>
+  <div class="bosluk"></div>
+  <span class="rozet" id="sunucuDurumu"><span class="nokta"></span>bağlanıyor…</span>
+  <span class="rozet" title="Bu oturumda gelen istek">İstek <b id="istIstek">0</b></span>
+  <span class="rozet" title="İlk model düştü ama sıradaki model işi bitirdi">Kurtarılan <b id="istKurtarilan">0</b></span>
+  <span class="rozet" title="Zincirin tamamı tükendi">Tükenen <b id="istBasarisiz">0</b></span>
+  <button class="tehlike" id="durdurBtn" title="Arka plandaki sunucuyu kapatır">Sunucuyu durdur</button>
+</header>
+
+<div class="canli">
+  <section class="kart">
+    <h2>Şu an çalışan</h2>
+    <div class="alt">OpenChamber zincir adını görür; arkada cevap veren gerçek model burada.</div>
+    <div id="aktifListe"><div class="bos" style="margin-top:8px;padding:10px">Şu an istek yok.</div></div>
+  </section>
+  <section class="kart">
+    <h2>Son istekler</h2>
+    <div class="alt">Bir model düşünce sıradakine nasıl geçtiği: <code>lead → kimi 503 → mistral ✓</code></div>
+    <ul class="akis" id="akis"><li class="alt">Henüz istek yok.</li></ul>
+  </section>
+</div>
+
+<main>
+  <section class="kart">
+    <h2>Zincirler</h2>
+    <div class="alt">Her zincir OpenChamber'da bir model olarak görünür. İstek önce 1. modele gider; limit, hata ya da yavaşlıkta sıradakine geçer.</div>
+    <div class="sekmeler" id="sekmeler"></div>
+    <input type="text" class="aciklama" id="aciklama" placeholder="Bu zincirin görevi (ör. lider, kod yazan işçi)">
+    <ol class="zincir" id="zincir"></ol>
+    <div class="satir" style="margin-top:14px">
+      <button class="ana" id="kaydetBtn" disabled>Kaydet ve uygula</button>
+      <span class="alt" id="kirliNot"></span>
+      <div class="bosluk"></div>
+      <button class="tehlike kucuk" id="zincirSilBtn">Bu zinciri sil</button>
+    </div>
+    <div class="mesaj" id="zincirMesaj"></div>
+  </section>
+
+  <section class="kart">
+    <h2>Ücretsiz modeller</h2>
+    <div class="alt">OpenChamber'a eklediğin sağlayıcılardan otomatik bulunur. Fiyatı sıfır olan ya da adında <code>free</code> geçen modeller listelenir.</div>
+    <div class="arac-cubugu">
+      <input type="text" id="ara" placeholder="Model ara (kimi, nemotron, deepseek…)">
+      <select id="saglayiciSec"><option value="">Tüm sağlayıcılar</option></select>
+      <button id="canliBtn" title="Her sağlayıcının güncel model listesini çeker">Canlı kontrol et</button>
+    </div>
+    <div class="satir" style="margin-bottom:10px">
+      <label class="secim"><input type="checkbox" id="yalnizArac" checked> Yalnız araç çağırabilenler (ajanlar için gerekli)</label>
+      <label class="secim"><input type="checkbox" id="yalnizCanli"> Yalnız canlı doğrulananlar</label>
+    </div>
+    <div class="liste">
+      <table>
+        <thead><tr><th>Model</th><th>Sağlayıcı</th><th>Bağlam</th><th>Durum</th><th></th></tr></thead>
+        <tbody id="modelTablosu"><tr><td colspan="5" class="alt">Yükleniyor…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="mesaj alt" id="kesifMesaj"></div>
+  </section>
+</main>
+
+<div class="alt-bolum">
+  <section class="kart">
+    <h2>OpenChamber'a bağla</h2>
+    <ol class="adimlar">
+      <li>Zincirleri kaydet.</li>
+      <li>Projenin klasörünü yaz ve <b>Bu projeye bağla</b>'ya bas. Projenin <code>opencode.json</code> dosyasına <b>Ücretsiz Yönlendirici</b> sağlayıcısı eklenir (önceki dosya yedeklenir).</li>
+      <li>OpenChamber'da modeli seçerken <b>Ücretsiz Yönlendirici</b> altındaki zincirleri seç: lider için <code>lead</code>, işçiler için <code>isci-kod</code> ya da <code>isci-hizli</code>.</li>
+      <li>Bu pencere kapansa da sunucu arkada çalışır. Durdurmak için yukarıdaki düğmeyi kullan.</li>
+    </ol>
+    <div class="satir">
+      <input type="text" id="klasor" style="flex:1;min-width:240px" placeholder="C:\Users\...\Desktop\projeler\deneme">
+      <button class="ana" id="baglaBtn">Bu projeye bağla</button>
+    </div>
+    <div class="satir" style="margin-top:8px">
+      <button id="genelBaglaBtn" title="Genel OpenCode ayarına ekler; bütün projelerde görünür">Tüm projelere bağla (genel ayar)</button>
+    </div>
+    <div class="mesaj" id="baglaMesaj"></div>
+  </section>
+
+  <section class="kart">
+    <h2>Sağlayıcılar</h2>
+    <div class="alt">Sağlayıcı eklemek için OpenChamber'da <b>Ayarlar › Sağlayıcılar</b>'ı kullan; anahtarı oraya gir. Burada kendiliğinden görünür. Anahtarlar bu sayfaya hiç gelmez.</div>
+    <div class="liste" style="max-height:260px;margin-top:10px">
+      <table>
+        <thead><tr><th>Sağlayıcı</th><th>Anahtar</th><th>Ücretsiz model</th><th>Kaynak</th></tr></thead>
+        <tbody id="saglayiciTablosu"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const durum = { modeller: {}, secili: null, kirli: false, ucretsiz: [], saglik: null, canliYapildi: false };
+const $ = (id) => document.getElementById(id);
+const BASLIK = { 'Content-Type': 'application/json', 'X-Yonlendirici': 'arayuz' };
+
+async function api(yol, secenek = {}) {
+  const yanit = await fetch(yol, { ...secenek, headers: { ...BASLIK, ...(secenek.headers || {}) } });
+  const veri = await yanit.json().catch(() => ({}));
+  if (!yanit.ok) throw new Error(veri.hata || `HTTP ${yanit.status}`);
+  return veri;
+}
+
+function mesaj(id, metin, tur = '') { const el = $(id); el.textContent = metin; el.className = `mesaj ${tur}`; }
+function bin(n) { return n ? (n >= 1000 ? `${Math.round(n / 1000)}K` : String(n)) : '—'; }
+function hedefAdi(h) { return { saglayici: h.opencodeSaglayici || h.saglayici, model: h.model }; }
+
+function kirliYap(v = true) {
+  durum.kirli = v;
+  $('kaydetBtn').disabled = !v;
+  $('kirliNot').textContent = v ? 'Kaydedilmemiş değişiklik var' : '';
+}
+
+function sekmeleriCiz() {
+  const kap = $('sekmeler');
+  kap.innerHTML = '';
+  for (const ad of Object.keys(durum.modeller)) {
+    const b = document.createElement('button');
+    b.className = `sekme${ad === durum.secili ? ' secili' : ''}`;
+    b.innerHTML = `${ad}<span class="say">${durum.modeller[ad].hedefler.length}</span>`;
+    b.onclick = () => { durum.secili = ad; ciz(); };
+    kap.appendChild(b);
+  }
+  const yeni = document.createElement('button');
+  yeni.className = 'sekme';
+  yeni.textContent = '+ Zincir';
+  yeni.onclick = () => {
+    const ad = (prompt('Yeni zincirin adı (küçük harf, tire kullanılabilir):', 'isci-tasarim') || '').trim();
+    if (!ad) return;
+    if (!/^[a-z0-9][a-z0-9._-]{0,40}$/i.test(ad)) { alert('Yalnız harf, rakam, nokta, tire ve alt çizgi kullanın.'); return; }
+    if (durum.modeller[ad]) { alert('Bu adla bir zincir zaten var.'); return; }
+    durum.modeller[ad] = { aciklama: '', hedefler: [] };
+    durum.secili = ad; kirliYap(); ciz();
+  };
+  kap.appendChild(yeni);
+}
+
+function saglikBul(ad, i) {
+  return durum.saglik?.modeller?.[ad]?.hedefler?.[i] || null;
+}
+
+function zinciriCiz() {
+  const ad = durum.secili;
+  const liste = $('zincir');
+  liste.innerHTML = '';
+  if (!ad) { liste.innerHTML = '<div class="bos">Henüz zincir yok. "+ Zincir" ile ekle.</div>'; return; }
+  const tanim = durum.modeller[ad];
+  $('aciklama').value = tanim.aciklama || '';
+  if (!tanim.hedefler.length) {
+    liste.innerHTML = '<div class="bos">Bu zincir boş. Sağdaki listeden model ekle; ilk eklediğin önce denenir.</div>';
+    return;
+  }
+  tanim.hedefler.forEach((h, i) => {
+    const { saglayici, model } = hedefAdi(h);
+    const s = durum.kirli ? null : saglikBul(ad, i);
+    let nokta = '', metin = durum.kirli ? 'kaydedince kontrol edilir' : 'durum bekleniyor';
+    if (s) {
+      if (s.durum === 'hazir') { nokta = 'iyi'; metin = 'hazır'; }
+      else if (s.durum === 'sogumada') { nokta = 'uyari'; metin = `beklemede, ${Math.ceil(s.kalanSogumaSn)} sn`; }
+      else if (s.durum === 'eksik_anahtar') { nokta = 'kotu'; metin = 'anahtar yok'; }
+      if (s.sonHataTuru) metin += ` · son hata: ${s.sonHataTuru}${s.sonHttpDurum ? ' (' + s.sonHttpDurum + ')' : ''}`;
+    }
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="sira">${i + 1}</span>
+      <div><div class="model"></div><div class="saglayici"></div><div class="durum"><span class="nokta ${nokta}"></span><span></span></div></div>
+      <div class="islem"><button class="kucuk" title="Yukarı">↑</button><button class="kucuk" title="Aşağı">↓</button><button class="kucuk tehlike" title="Çıkar">✕</button></div>`;
+    li.querySelector('.model').textContent = model;
+    li.querySelector('.saglayici').textContent = saglayici;
+    li.querySelector('.durum span:last-child').textContent = metin;
+    const [yukari, asagi, sil] = li.querySelectorAll('button');
+    yukari.disabled = i === 0; asagi.disabled = i === tanim.hedefler.length - 1;
+    yukari.onclick = () => { [tanim.hedefler[i - 1], tanim.hedefler[i]] = [tanim.hedefler[i], tanim.hedefler[i - 1]]; kirliYap(); ciz(); };
+    asagi.onclick = () => { [tanim.hedefler[i + 1], tanim.hedefler[i]] = [tanim.hedefler[i], tanim.hedefler[i + 1]]; kirliYap(); ciz(); };
+    sil.onclick = () => { tanim.hedefler.splice(i, 1); kirliYap(); ciz(); };
+    liste.appendChild(li);
+  });
+}
+
+function modelleriCiz() {
+  const ara = $('ara').value.trim().toLowerCase();
+  const sag = $('saglayiciSec').value;
+  const yalnizArac = $('yalnizArac').checked;
+  const yalnizCanli = $('yalnizCanli').checked;
+  const satirlar = durum.ucretsiz.filter((m) =>
+    (!ara || `${m.model} ${m.ad} ${m.saglayici}`.toLowerCase().includes(ara)) &&
+    (!sag || m.saglayici === sag) &&
+    (!yalnizArac || m.aracCagirma === true) &&
+    (!yalnizCanli || m.canli === true));
+  const govde = $('modelTablosu');
+  govde.innerHTML = '';
+  if (!satirlar.length) {
+    govde.innerHTML = '<tr><td colspan="5" class="alt">Bu süzgeçle model yok.</td></tr>';
+    return;
+  }
+  const zincirdekiler = new Set((durum.modeller[durum.secili]?.hedefler || []).map((h) => `${hedefAdi(h).saglayici}|${h.model}`));
+  for (const m of satirlar.slice(0, 400)) {
+    const tr = document.createElement('tr');
+    const canli = m.canli === true ? '<span class="etiket iyi">canlı</span>' : m.canli === false ? '<span class="etiket kotu">listede yok</span>' : '<span class="etiket">kontrol edilmedi</span>';
+    tr.innerHTML = `<td><div class="model"></div></td><td class="saglayici"></td><td class="sayi">${bin(m.baglam)}</td><td>${canli}</td><td class="kaydir-yok"></td>`;
+    tr.querySelector('.model').textContent = m.model;
+    tr.querySelector('.saglayici').textContent = m.saglayici;
+    const hucre = tr.lastElementChild;
+    const anahtar = `${m.saglayici}|${m.model}`;
+    const btn = document.createElement('button');
+    btn.className = 'kucuk';
+    if (!durum.secili) { btn.disabled = true; btn.textContent = 'Önce zincir seç'; }
+    else if (zincirdekiler.has(anahtar)) { btn.disabled = true; btn.textContent = 'Zincirde'; }
+    else {
+      btn.textContent = `+ ${durum.secili}`;
+      btn.onclick = () => {
+        const hedef = { opencodeSaglayici: m.saglayici, model: m.model };
+        if (m.baglam) hedef.maxBaglam = m.baglam;
+        durum.modeller[durum.secili].hedefler.push(hedef);
+        kirliYap(); ciz();
+      };
+    }
+    hucre.appendChild(btn);
+    govde.appendChild(tr);
+  }
+  $('kesifMesaj').textContent = `${satirlar.length} model gösteriliyor${satirlar.length > 400 ? ' (ilk 400)' : ''}.`;
+}
+
+function ciz() { sekmeleriCiz(); zinciriCiz(); modelleriCiz(); }
+
+async function zincirleriYukle() {
+  const v = await api('/api/zincirler');
+  durum.modeller = {};
+  for (const [ad, t] of Object.entries(v.modeller || {})) {
+    durum.modeller[ad] = { aciklama: t.aciklama || '', hedefler: Array.isArray(t) ? t : (t.hedefler || []) };
+  }
+  durum.secili = durum.secili && durum.modeller[durum.secili] ? durum.secili : Object.keys(durum.modeller)[0] || null;
+  kirliYap(false);
+}
+
+async function ucretsizleriYukle(canli) {
+  $('canliBtn').disabled = true;
+  $('kesifMesaj').textContent = canli ? 'Sağlayıcıların canlı listeleri çekiliyor…' : 'Katalog okunuyor…';
+  try {
+    const v = await api(`/api/ucretsiz${canli ? '?canli=1' : ''}`);
+    durum.ucretsiz = v.modeller.sort((a, b) => (b.baglam || 0) - (a.baglam || 0));
+    if (canli) {
+      durum.canliYapildi = true;
+      $('yalnizCanli').checked = true;
+      const hatali = Object.entries(v.canli || {}).filter(([, r]) => !r.tamam).map(([id, r]) => `${id}: ${r.hata}`);
+      setTimeout(() => { if (hatali.length) $('kesifMesaj').textContent += ` Ulaşılamayan: ${hatali.join(', ')}.`; }, 0);
+    }
+    const sec = $('saglayiciSec');
+    const onceki = sec.value;
+    sec.innerHTML = '<option value="">Tüm sağlayıcılar</option>' +
+      [...new Set(durum.ucretsiz.map((m) => m.saglayici))].sort().map((s) => `<option>${s}</option>`).join('');
+    sec.value = onceki;
+    modelleriCiz();
+  } catch (e) {
+    $('kesifMesaj').textContent = `Model listesi alınamadı: ${e.message}`;
+  } finally {
+    $('canliBtn').disabled = false;
+  }
+}
+
+async function saglayicilariYukle() {
+  const v = await api('/api/saglayicilar');
+  $('saglayiciTablosu').innerHTML = '';
+  for (const s of v.saglayicilar) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td></td><td>${s.anahtarVar ? '<span class="etiket iyi">var</span>' : '<span class="etiket">yok</span>'}</td><td class="sayi">${s.ucretsizSayisi}</td><td class="alt"></td>`;
+    tr.firstElementChild.textContent = s.id + (s.baseURL ? '' : ' (adres yok)');
+    tr.lastElementChild.textContent = s.kaynak;
+    $('saglayiciTablosu').appendChild(tr);
+  }
+}
+
+async function durumuYenile() {
+  try {
+    const v = await api('/api/durum');
+    durum.saglik = v.saglik;
+    const ist = v.istatistik;
+    $('istIstek').textContent = ist.toplamIstek;
+    $('istKurtarilan').textContent = ist.gecisliBasari;
+    $('istBasarisiz').textContent = ist.basarisizIstek;
+    $('sunucuDurumu').innerHTML = `<span class="nokta iyi"></span>çalışıyor · ${v.adres}`;
+    const aktif = v.aktif || [];
+    const aktifKap = $('aktifListe');
+    aktifKap.innerHTML = aktif.length ? '' : '<div class="bos" style="margin-top:8px;padding:10px">Şu an istek yok.</div>';
+    for (const a of aktif) {
+      const d = document.createElement('div');
+      d.className = 'aktif-satir';
+      d.innerHTML = '<span class="nabiz"></span><span class="etiket"></span><span class="model"></span><span class="alt"></span>';
+      d.children[1].textContent = a.sanalModel;
+      d.children[2].textContent = a.hedef;
+      d.children[3].textContent = `${a.hedefSn} sn${a.deneme > 1 ? ` · ${a.deneme}. deneme` : ''}`;
+      aktifKap.appendChild(d);
+    }
+    const akis = $('akis');
+    const son = v.sonIstekler || [];
+    akis.innerHTML = son.length ? '' : '<li class="alt">Henüz istek yok.</li>';
+    for (const k of son) {
+      const li = document.createElement('li');
+      li.className = k.sonuc !== 'basarili' ? 'basarisiz' : (k.satir.split('→').length > 2 ? 'kurtarildi' : '');
+      li.innerHTML = '<span class="z"></span><span></span>';
+      li.children[0].textContent = new Date(k.zaman).toLocaleTimeString('tr-TR');
+      li.children[1].textContent = k.satir;
+      li.title = k.satir;
+      akis.appendChild(li);
+    }
+    if (!durum.kirli) zinciriCiz();
+  } catch {
+    $('sunucuDurumu').innerHTML = '<span class="nokta kotu"></span>sunucuya ulaşılamıyor';
+  }
+}
+
+$('aciklama').oninput = () => { if (durum.secili) { durum.modeller[durum.secili].aciklama = $('aciklama').value; kirliYap(); } };
+$('ara').oninput = modelleriCiz;
+$('saglayiciSec').onchange = modelleriCiz;
+$('yalnizArac').onchange = modelleriCiz;
+$('yalnizCanli').onchange = modelleriCiz;
+$('canliBtn').onclick = () => ucretsizleriYukle(true);
+
+$('kaydetBtn').onclick = async () => {
+  try {
+    await api('/api/zincirler', { method: 'PUT', body: JSON.stringify({ modeller: durum.modeller }) });
+    kirliYap(false);
+    mesaj('zincirMesaj', 'Kaydedildi. Yeni sıralama hemen geçerli; OpenChamber\'ı yeniden başlatmaya gerek yok.', 'iyi');
+    await durumuYenile();
+    ciz();
+  } catch (e) { mesaj('zincirMesaj', `Kaydedilemedi: ${e.message}`, 'kotu'); }
+};
+
+$('zincirSilBtn').onclick = () => {
+  if (!durum.secili) return;
+  if (!confirm(`"${durum.secili}" zinciri silinsin mi? (Kaydet'e basana kadar dosyaya yazılmaz.)`)) return;
+  delete durum.modeller[durum.secili];
+  durum.secili = Object.keys(durum.modeller)[0] || null;
+  kirliYap(); ciz();
+};
+
+async function bagla(govde) {
+  if (durum.kirli) { mesaj('baglaMesaj', 'Önce zincirleri kaydet.', 'kotu'); return; }
+  try {
+    const v = await api('/api/bagla', { method: 'POST', body: JSON.stringify(govde) });
+    mesaj('baglaMesaj', `Bağlandı: ${v.dosya}. OpenChamber'da şu modeller görünecek: ${v.modeller.join(', ')}. Görünmezse OpenChamber'da projeyi yeniden aç.`, 'iyi');
+  } catch (e) { mesaj('baglaMesaj', `Bağlanamadı: ${e.message}`, 'kotu'); }
+}
+$('baglaBtn').onclick = () => bagla({ klasor: $('klasor').value });
+$('genelBaglaBtn').onclick = () => {
+  if (confirm('Genel OpenCode ayarına (~/.config/opencode/opencode.json) eklenecek ve bütün projelerde görünecek. Önceki dosya yedeklenir. Devam edilsin mi?')) bagla({ genel: true });
+};
+
+$('durdurBtn').onclick = async () => {
+  if (!confirm('Yönlendirici kapatılsın mı? OpenChamber\'daki zincir modelleri yeniden başlatana kadar çalışmaz.')) return;
+  try { await api('/api/kapat', { method: 'POST' }); } catch {}
+  $('sunucuDurumu').innerHTML = '<span class="nokta kotu"></span>durduruldu';
+};
+
+(async () => {
+  try { await zincirleriYukle(); } catch (e) { mesaj('zincirMesaj', `Zincirler okunamadı: ${e.message}`, 'kotu'); }
+  ciz();
+  saglayicilariYukle().catch(() => {});
+  await durumuYenile();
+  await ucretsizleriYukle(false);
+  setInterval(durumuYenile, 3000);
+})();
+</script>
+</body>
+</html>

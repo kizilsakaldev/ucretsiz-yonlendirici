@@ -18,6 +18,8 @@ const HATA_ETIKETLERI = {
   baglam_astim: 'bağlam-aştı',
   sogumada: 'soğumada',
   istemci_iptal: 'iptal',
+  eklenti_yok: 'eklenti-yok',
+  opencode_hatasi: 'opencode-hatası',
 };
 
 /**
@@ -28,6 +30,9 @@ const HATA_ETIKETLERI = {
 function denemeOzetEtiketi(deneme) {
   if (deneme.durum === 'basarili') {
     return `${deneme.hedef} ✓`;
+  }
+  if (deneme.durum === 'devredildi') {
+    return `${deneme.hedef} ⇢ OpenCode`;
   }
   if (deneme.durum === 'atlandi') {
     const neden = HATA_ETIKETLERI[deneme.hataTuru] || deneme.hataTuru || 'atlandı';
@@ -70,6 +75,9 @@ export function konsolSatiriBicimle(kayit) {
   }
   if (kayit.sonuc === 'istemci_iptal') {
     return `${zincir} [istemci iptal] ${sureSn} sn`;
+  }
+  if (kayit.sonuc === 'devredildi') {
+    return `${zincir} (OpenCode'a devredildi) ${sureSn} sn`;
   }
   return `${zincir} ✗ 429(tükendi) ${sureSn} sn`;
 }
@@ -174,6 +182,11 @@ export class GozlemYoneticisi {
    *   }>
    * }} kayit
    */
+  /** Arayüz için son isteklerin kısa özetleri (yalnız meta veri). */
+  sonIstekleriAl() {
+    return [...(this.sonIstekler || [])].reverse();
+  }
+
   istekKaydet(kayit) {
     // Gizlilik: yalnız izinli meta veri alanlarını tut
     const guvenliKayit = {
@@ -197,6 +210,10 @@ export class GozlemYoneticisi {
       })),
     };
 
+    this.sonIstekler = this.sonIstekler || [];
+    this.sonIstekler.push({ zaman: guvenliKayit.zaman, sanalModel: guvenliKayit.sanalModel, sonuc: guvenliKayit.sonuc, satir: konsolSatiriBicimle(guvenliKayit) });
+    if (this.sonIstekler.length > 40) this.sonIstekler.shift();
+
     // İstatistik güncelle
     this.istatistik.toplamIstek += 1;
     const modelIst = this.#modelIstatistigiAl(guvenliKayit.sanalModel);
@@ -217,6 +234,8 @@ export class GozlemYoneticisi {
       modelIst.akisKoptu += 1;
     } else if (guvenliKayit.sonuc === 'istemci_iptal') {
       this.istatistik.istemciIptalIstek += 1;
+    } else if (guvenliKayit.sonuc === 'devredildi') {
+      this.istatistik.devirIstek = (this.istatistik.devirIstek || 0) + 1;
     } else {
       this.istatistik.basarisizIstek += 1;
       modelIst.basarisiz += 1;

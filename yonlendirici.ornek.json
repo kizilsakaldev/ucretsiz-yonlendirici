@@ -28,13 +28,6 @@
           "maxBaglam": 1000000
         },
         {
-          "saglayici": "unorouter",
-          "baseURL": "https://api.unorouter.example/v1",
-          "apiKeyEnv": "UNOROUTER_API_KEY",
-          "model": "kimi-k3:free",
-          "maxBaglam": 1000000
-        },
-        {
           "saglayici": "openrouter",
           "baseURL": "https://openrouter.ai/api/v1",
           "apiKeyEnv": "OPENROUTER_API_KEY",
@@ -57,13 +50,6 @@
           "maxBaglam": 256000
         },
         {
-          "saglayici": "unorouter",
-          "baseURL": "https://api.unorouter.example/v1",
-          "apiKeyEnv": "UNOROUTER_API_KEY",
-          "model": "ornek-kod-modeli-2:free",
-          "maxBaglam": 256000
-        },
-        {
           "saglayici": "openrouter",
           "baseURL": "https://openrouter.ai/api/v1",
           "apiKeyEnv": "OPENROUTER_API_KEY",
@@ -78,13 +64,6 @@
     "isci-hizli": {
       "aciklama": "Düşük gecikmeli hızlı yardımcı zinciri (yer tutucu ücretsiz modeller)",
       "hedefler": [
-        {
-          "saglayici": "unorouter",
-          "baseURL": "https://api.unorouter.example/v1",
-          "apiKeyEnv": "UNOROUTER_API_KEY",
-          "model": "ornek-hizli-model:free",
-          "maxBaglam": 128000
-        },
         {
           "saglayici": "nvidia",
           "baseURL": "https://integrate.api.nvidia.com/v1",

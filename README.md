@@ -3,7 +3,7 @@
 OpenCode ve OpenChamber için ücretsiz OpenAI-uyumlu modellerle sağlam çalışan, **sıfır npm bağımlılıklı**, yerel yedekleme yönlendiricisi (**failover router**).
 
 ```text
-lead → nvidia/kimi-k3.1-pro 429 → unorouter/kimi-k3:free ✓ 1.8 sn
+lead → nvidia/kimi-k3.1-pro 503 → nvidia/mistral-large-4 ✓ 4.2 sn
 ```
 
 ---
@@ -37,6 +37,34 @@ Tüm zincir tükendiğinde yönlendirici istemciye bilinçli olarak **`HTTP 429`
 
 ---
 
+## Ajana kurdur (tek mesaj)
+
+Adımlarla tek tek uğraşmak istemiyorsan Claude Code, Codex ya da OpenCode gibi bir kodlama ajanına şunu yaz:
+
+```text
+https://github.com/hamza0zcan/ucretsiz-yonlendirici deposundaki AJANLA-KURULUM.md dosyasını oku ve oradaki adımlarla Ücretsiz Yönlendirici'yi bilgisayarıma kur. API anahtarlarımı isteme, onları OpenChamber'a ben gireceğim.
+```
+
+Ajan Node sürümünü kontrol eder, depoyu alır, testleri çalıştırır, kısayolu oluşturup yönlendiriciyi başlatır. Anahtarları ve zincir seçimini sen yaparsın. Adımlar: [AJANLA-KURULUM.md](AJANLA-KURULUM.md)
+
+## Hızlı Başlangıç (arayüz ile)
+
+0. **İndir.** Bilgisayarında Node.js 20 ya da üstü olsun (`node -v` ile bakabilirsin). Bu sayfada yeşil **Code** düğmesi › **Download ZIP** ile indirip bir klasöre çıkar ya da `git clone` ile al. Başka bağımlılık yok, `npm install` gerekmez.
+1. **Sağlayıcıları OpenChamber'da ekle.** Ayarlar › Sağlayıcılar'dan NVIDIA, OpenRouter, OpenCode Zen, Kilo gibi sağlayıcıları ve anahtarlarını OpenChamber'a gir. Yönlendirici onları OpenCode'un kendi kayıtlarından (`auth.json`, `opencode.json`, model kataloğu) okur. Yönlendiriciye ayrıca anahtar girmen gerekmez; anahtarlar arayüze hiç gelmez.
+2. **Başlat.** Windows'ta `windows` klasöründeki `kisayol-olustur.cmd` dosyasına çift tıkla; masaüstüne **Ücretsiz Yönlendirici** kısayolu koyar. Kısayol sunucuyu pencere açmadan arka planda başlatır (zaten çalışıyorsa yeniden başlatmaz) ve kontrol arayüzünü açar: `http://127.0.0.1:43100/`. Diğer sistemlerde: `node src/sunucu.mjs --config yonlendirici.json --olustur`.
+3. **Zincirleri kur.** Sağdaki listede ücretsiz modeller görünür (fiyatı sıfır olan ya da adında `free` geçenler). **Canlı kontrol et** her sağlayıcının güncel listesini çeker. Bir modeli `lead`, `isci-kod` ya da `isci-hizli` zincirine ekle, ↑ ↓ ile sırala, **Kaydet ve uygula**. Yeni sıralama anında geçerli olur.
+4. **OpenChamber'a bağla.** Proje klasörünü yazıp **Bu projeye bağla**: projenin `opencode.json` dosyasına **Ücretsiz Yönlendirici** sağlayıcısı eklenir (önceki dosya yedeklenir). OpenChamber'da lider için `lead`, işçiler için `isci-kod` / `isci-hizli` modelini seç.
+
+Zincirdeki bir hedef OpenCode sağlayıcısına bağlanabilir; adres ve anahtar oradan gelir:
+
+```json
+{ "opencodeSaglayici": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "maxBaglam": 1000000 }
+```
+
+Kontrol arayüzü yalnız `127.0.0.1`/`localhost` üzerinden açılır; değiştirme istekleri yalnız arayüzün kendi sayfasından kabul edilir (başka bir web sitesi ayarlara dokunamaz).
+
+---
+
 ## Kurulum ve Çalıştırma
 
 1. Örnek yapılandırmayı kopyalayın (yerel `yonlendirici.json` dosyası `.gitignore` içindedir):
@@ -50,7 +78,6 @@ cp yonlendirici.ornek.json yonlendirici.json
 **PowerShell:**
 ```powershell
 $env:NVIDIA_API_KEY = "..."
-$env:UNOROUTER_API_KEY = "..."
 $env:OPENROUTER_API_KEY = "..."
 node src/sunucu.mjs --config yonlendirici.json
 ```
@@ -58,7 +85,6 @@ node src/sunucu.mjs --config yonlendirici.json
 **Bash / Zsh:**
 ```bash
 export NVIDIA_API_KEY="..."
-export UNOROUTER_API_KEY="..."
 export OPENROUTER_API_KEY="..."
 node src/sunucu.mjs --config yonlendirici.json
 ```
@@ -146,10 +172,8 @@ Projenizin köküne [`ornekler/opencode.json`](ornekler/opencode.json) dosyasın
           "maxBaglam": 1000000
         },
         {
-          "saglayici": "unorouter",
-          "baseURL": "https://api.unorouter.example/v1",
-          "apiKeyEnv": "UNOROUTER_API_KEY",
-          "model": "kimi-k3:free",
+          "opencodeSaglayici": "opencode",
+          "model": "deepseek-v4.1-flash-free",
           "maxBaglam": 1000000
         },
         {
@@ -176,6 +200,7 @@ Projenizin köküne [`ornekler/opencode.json`](ornekler/opencode.json) dosyasın
 - `GET /v1/models` — Tanımlı sanal modeller listesi
 - `GET /saglik` — Her hedefin durumu (`hazir`, `sogumada`, `eksik_anahtar`), kalan soğuma süresi ve son hata
 - `GET /istatistik` — Toplam istek, geçişli başarı, hedef bazlı deneme/süre/hata dağılımı
+- `GET /` — Kontrol arayüzü; `/api/*` uç noktaları yalnız bu arayüz içindir
 
 ### Geçiş Tablosu
 
@@ -195,7 +220,7 @@ Projenizin köküne [`ornekler/opencode.json`](ornekler/opencode.json) dosyasın
 ### Gözlemlenebilirlik
 
 - **Konsol çıktısı:** Her istek tek satırda özetlenir:
-  `lead → nvidia/kimi-k3.1-pro 429 → unorouter/kimi-k3:free ✓ 1.8 sn`
+  `lead → nvidia/kimi-k3.1-pro 503 → nvidia/mistral-large-4 ✓ 4.2 sn`
 - **JSONL log:** Her istekte yalnız meta veriler (`zaman`, `istekId`, `sanalModel`, `akis`, `tahminiToken`, `sonuc`, `secilenHedef`, `toplamSureMs`, `denemeler`) yazılır. **Mesaj içeriği, araç argümanları, model yanıtı ve API anahtarları asla loglanmaz.**
 
 ---

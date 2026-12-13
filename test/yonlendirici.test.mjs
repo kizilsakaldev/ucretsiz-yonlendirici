@@ -81,10 +81,10 @@ async function testYonlendiriciBaslat(modeller, ek = {}) {
   };
 }
 
-async function sohbetIstegi(url, govde) {
+async function sohbetIstegi(url, govde, ekBasliklar = {}) {
   const res = await fetch(`${url}/v1/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...ekBasliklar },
     body: JSON.stringify(govde),
   });
   const metin = await res.text();
@@ -97,6 +97,46 @@ async function sohbetIstegi(url, govde) {
 }
 
 describe('Ücretsiz Yönlendirici Entegrasyon Testleri (Yalnız Yerel Sahte Sağlayıcılar)', () => {
+
+  it('istemcinin kimlik başlıklarını (User-Agent, x-opencode-*) iletir; Authorization ve cookie sızdırmaz', async () => {
+    const s1 = await sahteSaglayiciBaslat({
+      ad: 'kimlik',
+      isleyici: ({ res, govde }) => metinYanitiGonder(res, { model: govde.model, stream: false, metin: 'ok' }),
+    });
+    const y = await testYonlendiriciBaslat({
+      lead: {
+        hedefler: [{ saglayici: 'nvidia', baseURL: s1.baseURL, apiKeyEnv: 'ANAHTAR_1', model: 'kimi-k3.1-pro', maxBaglam: 1000000 }],
+      },
+    });
+    try {
+      const cevap = await sohbetIstegi(
+        y.url,
+        { model: 'lead', stream: false, messages: [{ role: 'user', content: 'Selam' }] },
+        {
+          'User-Agent': 'opencode/1.19.4 test',
+          'x-opencode-session': 'ses_test',
+          'x-opencode-project': 'proje_test',
+          'x-opencode-client': 'openchamber',
+          'x-session-affinity': 'aff_test',
+          Authorization: 'Bearer istemcinin-anahtari-SIZMAMALI',
+          Cookie: 'oturum=gizli',
+        }
+      );
+      assert.equal(cevap.status, 200);
+      const b = s1.alinanIstekler[0].basliklar;
+      assert.equal(b['user-agent'], 'opencode/1.19.4 test');
+      assert.equal(b['x-opencode-session'], 'ses_test');
+      assert.equal(b['x-opencode-project'], 'proje_test');
+      assert.equal(b['x-opencode-client'], 'openchamber');
+      assert.equal(b['x-session-affinity'], 'aff_test');
+      // Yukarıya yalnız yönlendiricinin kendi sağlayıcı anahtarı gider; istemcinin anahtarı ve cookie gitmez.
+      assert.equal(b.authorization, 'Bearer gizli-test-anahtari-1111');
+      assert.equal(b.cookie, undefined);
+    } finally {
+      await y.kapat();
+      await s1.kapat();
+    }
+  });
   it('GET /v1/models, /saglik ve /istatistik uç noktaları beklenen biçimde döner', async () => {
     const s1 = await sahteSaglayiciBaslat({
       ad: 'saglam',
