@@ -9,7 +9,7 @@ Bu dosya, kurulumu bir kodlama ajanına yaptırmak isteyenler içindir. Ajan bu 
 3. Depo klasöründe `npm test` çalıştır. Testler yalnız yerel sahte sağlayıcılarla çalışır, internete istek atmaz. Hata varsa kullanıcıya göster ve dur.
 4. Windows'ta `windows\kisayol-olustur.cmd` dosyasını çalıştır (masaüstüne **Ücretsiz Yönlendirici** kısayolu gelir), sonra kısayolu ya da `windows\baslat.vbs` dosyasını aç. Diğer sistemlerde: `node src/sunucu.mjs --config yonlendirici.json --olustur`.
 5. `http://127.0.0.1:43100/saglik` adresinin cevap verdiğini doğrula ve kullanıcıya kontrol arayüzünün adresini ver: `http://127.0.0.1:43100/`.
-6. Kullanıcıya kalan iki adımı söyle: OpenChamber'da sağlayıcı ve anahtar eklemek (henüz eklemediyse), sonra arayüzde zincirleri kurup **Bu projeye bağla** ile projesine bağlamak. Ayrıntı: README › Hızlı Başlangıç.
+6. Kullanıcıya kalan iki adımı söyle: OpenChamber'da sağlayıcı ve anahtar eklemek (henüz eklemediyse), sonra arayüzde zincirleri kurup **Bu projeye bağla** ile projesine bağlamak. Bağlama, OpenCode Zen modellerine geçişi yapan devir eklentisini de (`src/opencode-eklenti`) `opencode.json`'a kendisi ekler; bağladıktan sonra OpenChamber'ı yeniden başlatmasını söyle. Ayrıntı: README › Hızlı Başlangıç ve OpenCode devir eklentisi.
 
 ## Ajana yazılacak tek mesaj
 

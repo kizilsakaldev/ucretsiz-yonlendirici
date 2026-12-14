@@ -53,7 +53,16 @@ Ajan Node sürümünü kontrol eder, depoyu alır, testleri çalıştırır, kı
 1. **Sağlayıcıları OpenChamber'da ekle.** Ayarlar › Sağlayıcılar'dan NVIDIA, OpenRouter, OpenCode Zen, Kilo gibi sağlayıcıları ve anahtarlarını OpenChamber'a gir. Yönlendirici onları OpenCode'un kendi kayıtlarından (`auth.json`, `opencode.json`, model kataloğu) okur. Yönlendiriciye ayrıca anahtar girmen gerekmez; anahtarlar arayüze hiç gelmez.
 2. **Başlat.** Windows'ta `windows` klasöründeki `kisayol-olustur.cmd` dosyasına çift tıkla; masaüstüne **Ücretsiz Yönlendirici** kısayolu koyar. Kısayol sunucuyu pencere açmadan arka planda başlatır (zaten çalışıyorsa yeniden başlatmaz) ve kontrol arayüzünü açar: `http://127.0.0.1:43100/`. Diğer sistemlerde: `node src/sunucu.mjs --config yonlendirici.json --olustur`.
 3. **Zincirleri kur.** Sağdaki listede ücretsiz modeller görünür (fiyatı sıfır olan ya da adında `free` geçenler). **Canlı kontrol et** her sağlayıcının güncel listesini çeker. Bir modeli `lead`, `isci-kod` ya da `isci-hizli` zincirine ekle, ↑ ↓ ile sırala, **Kaydet ve uygula**. Yeni sıralama anında geçerli olur.
-4. **OpenChamber'a bağla.** Proje klasörünü yazıp **Bu projeye bağla**: projenin `opencode.json` dosyasına **Ücretsiz Yönlendirici** sağlayıcısı eklenir (önceki dosya yedeklenir). OpenChamber'da lider için `lead`, işçiler için `isci-kod` / `isci-hizli` modelini seç.
+4. **OpenChamber'a bağla.** Proje klasörünü yazıp **Bu projeye bağla**: projenin `opencode.json` dosyasına **Ücretsiz Yönlendirici** sağlayıcısı ve **OpenCode devir eklentisi** eklenir (önceki dosya yedeklenir). Eklentiyi ayrıca kurman gerekmez. OpenChamber'da lider için `lead`, işçiler için `isci-kod` / `isci-hizli` modelini seç.
+
+### OpenCode devir eklentisi (kurulumla birlikte gelir)
+
+OpenCode Zen'in ücretsiz modelleri yalnız OpenCode'un içinden çalışır; aynı anahtarla dışarıdan atılan istek reddedilir, yani yönlendirici bu modellere kendisi ulaşamaz. Bu yüzden depoda küçük bir eklenti var: `src/opencode-eklenti/`. Zincirde sıra bir Zen modeline (ya da "doğrudan" işaretli bir hedefe) gelince yönlendirici isteği göndermez, OpenCode'a "bunu sen devral" der; eklenti oturumu o modele geçirip isteği tekrarlatır. O model de düşerse eklenti yönlendiriciye haber verir, model soğumaya alınır ve oturum rolün zincirine geri döner. Oturum aynı kalır, yalnız modelin adı değişir.
+
+- **Kurulum:** **Bu projeye bağla** (ya da genel bağlama) eklentinin klasör yolunu `opencode.json` içindeki `plugins` listesine (eski şemada `plugin`) kendisi yazar. Elle eklemek istersen: `"plugins": ["<depo klasörü>/src/opencode-eklenti"]`.
+- **Etkinleşme:** OpenChamber'ı (OpenCode'u) bağlamadan sonra yeniden başlat. Eklenti açılışta yönlendiriciye kendini bildirir; görülmezse yönlendirici Zen hedeflerini atlayıp sıradakine geçer, iş durmaz.
+- **Depo klasörünü taşıma:** Eklenti yolu depo klasörüne bağlıdır. Klasörü taşırsan **Bu projeye bağla**'ya bir kez daha bas.
+
 
 Zincirdeki bir hedef OpenCode sağlayıcısına bağlanabilir; adres ve anahtar oradan gelir:
 
